@@ -1,0 +1,37 @@
+{
+  "note": "Checked by both sides: test/text.test.mjs (the Worker) and tests/net/relay_list_test.gd (RelayProtocol.clean_text / clean_color in the game and the server). Kept ASCII with escapes on purpose.",
+  "text": [
+    {"in": "  hello  ", "most": 24, "out": "hello"},
+    {"in": "a\nb\tc\rd", "most": 24, "out": "abcd"},
+    {"in": "[b]bold[/b]", "most": 24, "out": "bbold/b"},
+    {"in": " [ x ] ", "most": 24, "out": "x"},
+    {"in": "x​y‏z﻿w", "most": 24, "out": "xyzw"},
+    {"in": "a b c", "most": 24, "out": "abc"},
+    {"in": "\u0001\u001f\u007f", "most": 24, "out": ""},
+    {"in": "   ", "most": 24, "out": ""},
+    {"in": "宿舍联机服🎮欢迎", "most": 6, "out": "宿舍联机服🎮"},
+    {"in": "abcdefghijklmnopqrstuvwxyz0123456789", "most": 24, "out": "abcdefghijklmnopqrstuvwx"},
+    {"in": " nbsp ", "most": 24, "out": " nbsp "},
+    {"in": "  abcdef", "most": 3, "out": "abc"},
+    {"in": "ab   cd", "most": 3, "out": "ab "},
+    {"in": "é café", "most": 24, "out": "é café"},
+    {"in": "　全角　", "most": 24, "out": "　全角　"},
+    {"in": "点这里 https://x.y", "most": 160, "out": "点这里 https://x.y"},
+    {"in": 5, "most": 24, "out": ""},
+    {"in": null, "most": 24, "out": ""},
+    {"in": true, "most": 24, "out": ""},
+    {"in": ["a"], "most": 24, "out": ""}
+  ],
+  "color": [
+    {"in": "#FFcc44", "out": "#ffcc44"},
+    {"in": " #abcdef ", "out": "#abcdef"},
+    {"in": "#ABCDEF\n", "out": "#abcdef"},
+    {"in": "#abcdeg", "out": ""},
+    {"in": "abcdef", "out": ""},
+    {"in": "#abc", "out": ""},
+    {"in": "#abcdef0", "out": ""},
+    {"in": "#ＡＢＣＤＥＦ", "out": ""},
+    {"in": 123, "out": ""},
+    {"in": null, "out": ""}
+  ]
+}

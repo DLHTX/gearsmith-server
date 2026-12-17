@@ -1,0 +1,64 @@
+# GEARSMITH co-op server as a systemd service (example).
+#
+#   sudo useradd --system --home-dir /var/lib/gearsmith-server --shell /usr/sbin/nologin gearsmith
+#   sudo mkdir -p /opt/gearsmith-server
+#   sudo cp godot gearsmith-server.pck /opt/gearsmith-server/      (or gearsmith-server.x86_64)
+#   sudo cp gearsmith-server.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now gearsmith-server
+#   journalctl -u gearsmith-server -f          (the log, and the certificate fingerprint)
+#
+# Settings: /var/lib/gearsmith-server/server.cfg (written with defaults on the
+# first start); bans.cfg, server.key, server.crt and mods/ live there too.
+# Open UDP 24690 in the firewall (and TCP 24690 when server.cfg has public = true).
+# A second server: copy this file as gearsmith-server2.service with its own
+# StateDirectory and a server.cfg on another port.
+
+[Unit]
+Description=GEARSMITH co-op server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=gearsmith
+Group=gearsmith
+# makes /var/lib/gearsmith-server, owned by User=
+StateDirectory=gearsmith-server
+StateDirectoryMode=0750
+WorkingDirectory=/var/lib/gearsmith-server
+Environment=HOME=/var/lib/gearsmith-server
+ExecStart=/opt/gearsmith-server/godot --headless --main-pack /opt/gearsmith-server/gearsmith-server.pck -- --config=/var/lib/gearsmith-server/server.cfg
+# with an exported binary instead:
+#ExecStart=/opt/gearsmith-server/gearsmith-server.x86_64 --headless -- --config=/var/lib/gearsmith-server/server.cfg
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+
+# hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/gearsmith-server
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+UMask=0077
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

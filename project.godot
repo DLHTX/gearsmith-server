@@ -1,0 +1,13 @@
+; GEARSMITH co-op relay server. Run it with Godot's headless mode:
+;   godot --headless --path open_server -- --config=server.cfg
+config_version=5
+
+[application]
+
+config/name="GEARSMITH Server"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6")
+
+[audio]
+
+driver/driver="Dummy"

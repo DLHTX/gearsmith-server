@@ -1,0 +1,7 @@
+# Used by `docker build -f ./docker/Dockerfile <dir>` (BuildKit reads
+# <Dockerfile>.dockerignore beside the Dockerfile): only the server build is
+# taken from the folder, never a server.cfg, server.key or logs lying there.
+*
+!gearsmith-server.x86_64
+!gearsmith-server.pck
+!godot

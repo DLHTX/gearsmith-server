@@ -1,0 +1,34 @@
+# Example: the GEARSMITH co-op server with Docker Compose.
+#   1. Put the server build into ./build (see the top of the Dockerfile:
+#      godot + gearsmith-server.pck, or gearsmith-server.x86_64).
+#   2. docker compose up -d --build
+#   3. Edit ./data/server.cfg (written on the first start), then
+#      docker compose restart
+# The server runs as uid 10690: a bind-mounted ./data must be writable by it
+# (sudo chown -R 10690:10690 data), or use a named volume instead.
+services:
+  gearsmith-server:
+    build:
+      context: ./build
+      dockerfile: ../Dockerfile
+    image: gearsmith-server
+    container_name: gearsmith-server
+    restart: unless-stopped
+    # the server is PID 1 and does not handle SIGTERM itself; tini stops it at once
+    init: true
+    ports:
+      - "24690:24690/udp"   # players
+      - "24690:24690/tcp"   # status answer for the public server list (public = true)
+    volumes:
+      - ./data:/data
+    # e.g. a line of load every 60 seconds in `docker compose logs`
+    # command: ["--stats=60"]
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/gearsmith
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

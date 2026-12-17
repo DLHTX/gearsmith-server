@@ -1,0 +1,12 @@
+.godot/
+server.cfg
+bans.cfg
+server.key
+server.crt
+# export output (export_presets.cfg writes into build/) and servers unpacked here
+build/
+*.pck
+*.x86_64
+*.exe
+godot
+id.key

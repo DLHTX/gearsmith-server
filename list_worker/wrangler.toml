@@ -1,0 +1,58 @@
+# A community server list (and optional Steam pass) for GEARSMITH's co-op
+# servers (./README.md).
+# There is no official list: anyone can deploy this on their own Cloudflare
+# account; see DEPLOY.md.
+name = "gearsmith-server-list"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+# account_id = "<your Cloudflare account id>"
+workers_dev = false
+preview_urls = false
+# The address (a custom domain of your own, or workers_dev = true) is set
+# in the dashboard: Worker -> Settings -> Domains & Routes. Servers put it in
+# server.cfg list_url, players in settings.cfg [net] list_url.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gearsmith-server-list"
+database_id = "<from: npx wrangler d1 create gearsmith-server-list>"
+migrations_dir = "migrations"
+
+# Old rows (a day without a heartbeat) and old probe records go.
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Announcements from one address: a heartbeat a minute per server, four
+# servers an address, so 10 a minute is room for a restart or two.
+[[unsafe.bindings]]
+name = "ANNOUNCE_RATE"
+type = "ratelimit"
+namespace_id = "1301"
+simple = { limit = 10, period = 60 }
+
+# All announcements (about one a second per 60 servers; the list holds 500).
+[[unsafe.bindings]]
+name = "GLOBAL_RATE"
+type = "ratelimit"
+namespace_id = "1302"
+simple = { limit = 1200, period = 60 }
+
+# Passes: per address, and all together (Steam allows a Web API key
+# 100,000 calls a day; a pass costs two).
+[[unsafe.bindings]]
+name = "PASS_RATE"
+type = "ratelimit"
+namespace_id = "1303"
+simple = { limit = 10, period = 60 }
+
+[[unsafe.bindings]]
+name = "PASS_GLOBAL_RATE"
+type = "ratelimit"
+namespace_id = "1304"
+simple = { limit = 60, period = 60 }
+
+# Secrets (never in this file), only for the optional pass: STEAM_WEB_API_KEY
+# (a Steam publisher Web API key), PASS_PRIVATE_KEY (PKCS#8 PEM, made by tools/make_pass_key.mjs).
+
+[observability]
+enabled = true
